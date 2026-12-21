@@ -1,0 +1,10 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMVoiceFX_gml/extensions/GMVoiceFX/*.pdb
+source/GMVoiceFX_gml/extensions/GMVoiceFX/*.lib
+source/GMVoiceFX_gml/extensions/GMVoiceFX/*.exp
+.DS_Store
+_work/

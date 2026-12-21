@@ -1,0 +1,4 @@
+The two voices in this folder were made with GMPiper and these Piper voices. Nobody spoke for this project.
+
+joe.wav      en_US-joe-medium, CC0
+kristin.wav  en_US-kristin-medium, public domain

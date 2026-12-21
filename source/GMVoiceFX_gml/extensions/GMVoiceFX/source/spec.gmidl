@@ -1,0 +1,355 @@
+[gml_api]
+module GMVoiceFX;
+
+// GMVoiceFX: changes voices and other sounds. Pitch and formants apart, speed without pitch, robot, radio, monster, noise removal,
+// echo, reverb and more, in chains whose values can move while sound runs through them.
+//
+// A chain is a number (a handle), and so is each effect in it. A limiter is always the last thing in a chain. Sound comes from
+// buffers and goes to buffers: whole sounds in the background, or block by block while a game plays or records. Most games use the
+// functions of the script GMVoiceFX_Tools, which have optional arguments, load WAV files and play sounds through a chain. The
+// functions here are the ones behind them, and the simple ones.
+
+[global, bind = typed_gml]
+enum VoicefxError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,   // no such chain, effect or job (any more)
+    InvalidArgument = -2,
+    OutOfMemory = -3,
+    BufferTooSmall = -4,
+    InvalidData = -5,     // not a WAV file, or one that can't be read
+    Cancelled = -6,       // the job was stopped
+    NotReady = -7         // the job is still running
+}
+
+// How samples lie in a buffer. The first ones are GameMaker's own numbers: buffer_s16 works too
+[global, bind = typed_gml]
+enum VoicefxFormat : int32
+{
+    U8 = 1,      // buffer_u8
+    S16 = 4,     // buffer_s16
+    S32 = 6,     // buffer_s32
+    F32 = 8,     // buffer_f32
+    F64 = 9,     // buffer_f64
+    S24 = 124    // 3 bytes: many WAV files
+}
+
+[global, bind = typed_gml]
+enum VoicefxEffect : int32
+{
+    Pitch = 1,        // pitch and formants of one voice, about 35 ms late
+    PitchHq = 2,      // the same for any sound, also music: about 110 ms late
+    Gate = 3,         // silence when nobody speaks
+    Denoise = 4,      // takes noise out of speech (RNNoise)
+    Eq = 5,
+    Compressor = 6,
+    Leveller = 7,     // brings every voice to the same loudness
+    Distortion = 8,
+    Crusher = 9,      // fewer bits, a lower rate
+    Ring = 10,        // ring modulation
+    Vocoder = 11,     // the voice comes out of a synthesizer (robot) or of noise (whisper)
+    Chorus = 12,      // also flanger and metal pipe
+    Tremolo = 13,
+    Echo = 14,
+    Reverb = 15,
+    Gain = 16
+}
+
+// Which values an effect has: voicefx_effect_params
+[global, bind = typed_gml]
+enum VoicefxParam : int32
+{
+    Mix = 0,          // 0 = the sound as it came, 1 = only the effect. All effects have it
+    Pitch = 1,        // semitones
+    Formant = 2,      // semitones: under 0 a bigger body, over 0 a smaller one
+    Melody = 3,       // 0 = always on Note, 1 = as spoken, 2 = twice as lively
+    Note = 4,         // Hz
+    Threshold = 5,    // dB
+    Range = 6,        // dB
+    Attack = 7,       // ms
+    Hold = 8,         // ms
+    Release = 9,      // ms
+    LowCut = 10,      // Hz: nothing below
+    HighCut = 11,     // Hz: nothing above
+    Low = 12,         // dB: bass
+    Peak = 13,        // dB: around PeakHz
+    PeakHz = 14,
+    PeakWidth = 15,   // octaves
+    High = 16,        // dB: treble
+    Ratio = 17,
+    Gain = 18,        // dB
+    Target = 19,      // LUFS
+    MostGain = 20,    // dB
+    Seconds = 21,
+    Drive = 22,       // dB
+    Hardness = 23,    // 0 = soft like a tube, 1 = cut off
+    Bias = 24,
+    Bits = 25,
+    Rate = 26,        // Hz
+    Hz = 27,
+    Noise = 28,       // 0 = tone, 1 = noise
+    Speed = 29,       // Hz
+    Depth = 30,
+    Delay = 31,       // ms
+    Feedback = 32,
+    Voices = 33,
+    Size = 34,
+    Width = 35        // stereo
+}
+
+[global, bind = typed_gml]
+enum VoicefxSetting : int32
+{
+    InputGain = 0,       // dB
+    OutputGain = 1,      // dB, before the limiter
+    Ceiling = 2,         // dB: no sample gets louder than this. -1 at first
+    LimiterRelease = 3,  // ms
+    Ramp = 4             // ms: how long values take to their new ones. 20 at first
+}
+
+// Ready voices
+[global, bind = typed_gml]
+enum VoicefxVoice : int32
+{
+    None = 0,
+    Clean = 1,       // noise away, even loudness: for microphones
+    Deep = 2,
+    High = 3,
+    Giant = 4,
+    Monster = 5,
+    Demon = 6,
+    Chipmunk = 7,
+    Robot = 8,
+    Cyborg = 9,
+    Alien = 10,
+    Ghost = 11,
+    Whisper = 12,
+    Radio = 13,
+    Telephone = 14,
+    Megaphone = 15,
+    OldRadio = 16,
+    Helmet = 17,
+    Underwater = 18,
+    Cave = 19,
+    Hall = 20,
+    Dream = 21
+}
+
+// voicefx_chain_get_state. Levels are of the sound since the last call
+[global]
+class `[[VoicefxState]]` prototype Object
+{
+    [field] property in_peak : real { get; set; }     // dB: 0 = full scale, -120 = silence
+    [field] property in_level : real { get; set; }    // dB, on average (RMS)
+    [field] property out_peak : real { get; set; }
+    [field] property out_level : real { get; set; }
+    [field] property reduction : real { get; set; }   // dB: how far the limiter turned the sound down (0 or less)
+    [field] property delay : real { get; set; }       // ms from the input to the output
+}
+
+// voicefx_measure
+[global]
+class `[[VoicefxMeasure]]` prototype Object
+{
+    [field] property seconds : real { get; set; }
+    [field] property peak : real { get; set; }        // dB: 0 = full scale, -120 = silence
+    [field] property level : real { get; set; }       // dB, on average (RMS)
+    [field] property loudness : real { get; set; }    // LUFS, as heard (ITU-R BS.1770)
+    [field] property note : real { get; set; }        // Hz: the middle pitch of a voice, 0 = none was found
+    [field] property voiced : real { get; set; }      // 0 to 1: how much of the sound has a pitch
+    [field] property clipped : real { get; set; }     // samples at full scale
+}
+
+// voicefx_wav_info
+[global]
+class `[[VoicefxWav]]` prototype Object
+{
+    [field] property format : real { get; set; }      // VoicefxFormat
+    [field] property channels : real { get; set; }
+    [field] property rate : real { get; set; }        // Hz
+    [field] property frames : real { get; set; }      // samples of each channel
+    [field] property offset : real { get; set; }      // where they begin, in bytes from the start of the buffer
+}
+
+// voicefx_param_info
+[global]
+class `[[VoicefxParamInfo]]` prototype Object
+{
+    [field] property param : real { get; set; }       // VoicefxParam
+    [field] property name : string { get; set; }      // "pitch"
+    [field] property unit : string { get; set; }      // "semitones"
+    [field] property lowest : real { get; set; }
+    [field] property highest : real { get; set; }
+    [field] property normal : real { get; set; }      // what a new effect has
+    [field] property logarithmic : bool { get; set; } // a slider should move in octaves, not in steps
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMVoiceFX 1.0.0"
+[global, bind = typed_gml]
+function voicefx_get_version() : string;
+
+// Always true, except on HTML5 for a moment when the game starts, in browsers that load the WebAssembly part late
+[global, bind = typed_gml]
+function voicefx_is_ready() : bool;
+
+// VoicefxError of the last call (Ok when it worked)
+[global, bind = typed_gml]
+function voicefx_last_error_code() : int32;
+
+// Message of the last call that failed ("" after a call that worked)
+[global, bind = typed_gml]
+function voicefx_last_error() : string;
+
+// How many chains are open: to find those that were never destroyed
+[global, bind = typed_gml]
+function voicefx_get_chain_count() : int32;
+
+// Destroys all chains and stops all work in the background. Also runs by itself when the game ends
+[global, finish_fn, bind = typed_gml]
+function voicefx_shutdown() : unit;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Chains
+// ---------------------------------------------------------------------------------------------------------------------
+
+// rate: 8000 to 96000 Hz. channels: 1 or 2. Returns the chain, or a negative VoicefxError
+[global, bind = typed_gml]
+function voicefx_chain_create(rate : real, channels : real) : real;
+
+[global, bind = typed_gml]
+function voicefx_chain_exists(chain : real) : bool;
+
+[global, bind = typed_gml]
+function voicefx_chain_destroy(chain : real) : int32;
+
+// A second chain with the same effects, values and settings, without the sound in it
+[global, bind = typed_gml]
+function voicefx_chain_copy(chain : real) : real;
+
+// Takes all effects out. Settings stay
+[global, bind = typed_gml]
+function voicefx_chain_clear(chain : real) : int32;
+
+// Forgets the sound in it (echoes, delays). Call it between two sounds that have nothing to do with each other
+[global, bind = typed_gml]
+function voicefx_chain_reset(chain : real) : int32;
+
+// Puts the effects of a ready voice (VoicefxVoice) in the place of all others. Sound that is running goes over smoothly
+[global, bind = typed_gml]
+function voicefx_chain_set_voice(chain : real, voice : real) : int32;
+
+[global, bind = typed_gml]
+function voicefx_chain_set_setting(chain : real, setting : real, value : real) : int32;
+[global, bind = typed_gml]
+function voicefx_chain_get_setting(chain : real, setting : real) : real;
+
+// Milliseconds from a sample's way in to its way out
+[global, bind = typed_gml]
+function voicefx_chain_get_delay(chain : real) : real;
+
+// Seconds that echoes go on after the sound has ended
+[global, bind = typed_gml]
+function voicefx_chain_get_tail(chain : real) : real;
+
+[global, bind = typed_gml, type_hint = `VoicefxState?`]
+function voicefx_chain_get_state(chain : real) : gmval;
+
+// The effects of a chain, first to last
+[global, bind = typed_gml, type_hint = `real[]`]
+function voicefx_chain_get_effects(chain : real) : gmval;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Effects (voicefx_effect_add and voicefx_effect_set are in GMVoiceFX_Tools)
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function voicefx_effect_remove(chain : real, effect : real) : int32;
+
+// Off: the sound goes past it, as late as before. No click
+[global, bind = typed_gml]
+function voicefx_effect_enable(chain : real, effect : real, on : bool) : int32;
+[global, bind = typed_gml]
+function voicefx_effect_is_enabled(chain : real, effect : real) : bool;
+
+// VoicefxEffect
+[global, bind = typed_gml]
+function voicefx_effect_get_type(chain : real, effect : real) : int32;
+
+// The value that was set last
+[global, bind = typed_gml]
+function voicefx_effect_get(chain : real, effect : real, param : real) : real;
+
+// Milliseconds that this effect makes the sound later
+[global, bind = typed_gml]
+function voicefx_effect_get_delay(chain : real, effect : real) : real;
+
+// What it does right now. Pitch: the note it hears in Hz (0 = none). Gate, Compressor, Leveller: dB. Denoise: 0 to 1, how much it is a voice
+[global, bind = typed_gml]
+function voicefx_effect_get_meter(chain : real, effect : real) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// What there is
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function voicefx_voice_count() : int32;
+// "monster"
+[global, bind = typed_gml]
+function voicefx_voice_name(voice : real) : string;
+[global, bind = typed_gml]
+function voicefx_effect_count() : int32;
+// "reverb"
+[global, bind = typed_gml]
+function voicefx_effect_name(type : real) : string;
+// The VoicefxParam values of a VoicefxEffect
+[global, bind = typed_gml, type_hint = `real[]`]
+function voicefx_effect_params(type : real) : gmval;
+[global, bind = typed_gml, type_hint = `VoicefxParamInfo?`]
+function voicefx_param_info(type : real, param : real) : gmval;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// For GMVoiceFX_Tools
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function __voicefx_effect_add(chain : real, type : real, index : real, enabled : bool) : real;
+// ramp in ms, under 0 = VoicefxSetting.Ramp
+[global, bind = typed_gml]
+function __voicefx_effect_set(chain : real, effect : real, param : real, value : real, ramp : real) : int32;
+
+// Returns the frames that it wrote. stretched: the frames in and out may differ (other speed)
+[global, bind = typed_gml]
+function __voicefx_process(chain : real, [type_hint = buffer] source : gmval, source_offset : real, source_frames : real, source_format : real, [type_hint = buffer] destination : gmval, destination_offset : real, destination_frames : real, destination_format : real, stretched : bool) : real;
+
+// A whole sound, now or in the background. chain 0 = no effects. tail under 0 = until its echoes are over. Returns a job
+[global, bind = typed_gml]
+function __voicefx_job_now(chain : real, rate : real, channels : real, [type_hint = buffer] source : gmval, offset : real, frames : real, format : real, speed : real, tail : real, result_format : real) : real;
+// callback(job, frames or a negative VoicefxError, message)
+[global, bind = typed_gml]
+function __voicefx_job_start(chain : real, rate : real, channels : real, [type_hint = buffer] source : gmval, offset : real, frames : real, format : real, speed : real, tail : real, result_format : real, callback : func) : real;
+[global, bind = typed_gml]
+function __voicefx_job_cancel(job : real) : int32;
+[global, bind = typed_gml]
+function __voicefx_job_progress(job : real) : real;
+// Bytes of a finished job's result. __voicefx_job_read copies it and forgets the job
+[global, bind = typed_gml]
+function __voicefx_job_size(job : real) : real;
+[global, bind = typed_gml]
+function __voicefx_job_read(job : real, [type_hint = buffer] destination : gmval, offset : real) : int32;
+
+[global, bind = typed_gml, type_hint = `VoicefxMeasure?`]
+function __voicefx_measure([type_hint = buffer] source : gmval, offset : real, frames : real, format : real, channels : real, rate : real) : gmval;
+[global, bind = typed_gml]
+function __voicefx_convert([type_hint = buffer] source : gmval, offset : real, frames : real, format : real, channels : real, rate : real, [type_hint = buffer] destination : gmval, destination_offset : real, destination_format : real, destination_channels : real, destination_rate : real) : real;
+// Only browsers: GameMaker 2024.14 reads buffer sounds of 16 bits wrongly there. begin before audio_create_buffer_sound and end after it
+// with the first sample (-1 to 1) puts them right. Returns 1 = it was wrong and is right now, 0 = it was right, -1 = no sound was made
+[global, bind = typed_gml]
+function __voicefx_web_sound(begin : bool, first : real) : int32;
+[global, bind = typed_gml]
+function __voicefx_converted_frames(frames : real, rate : real, destination_rate : real) : real;
+[global, bind = typed_gml, type_hint = `VoicefxWav?`]
+function __voicefx_wav_info([type_hint = buffer] source : gmval, offset : real, size : real) : gmval;
