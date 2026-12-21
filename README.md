@@ -65,7 +65,7 @@ The C++ alone has 259 tests with stricter measurements, and parts of them also r
 
 The examples for [GMMicrophone](examples/microphone_voice.gml) and [UnifiedNet](examples/unifiednet_voice.gml) were tried on Windows with a computer voice in place of the microphone and a stand-in for the network: the changed voice came out, also after the network's codec, and no unchanged packet was sent.
 
-**Nobody has listened to it yet.** The voices were tuned by measurements and by a speech recognizer that wrote down what they said. Listen before you decide.
+On 2026-12-21 one person tried every voice in the demo on Windows, and all of them work. Nobody has compared or graded how they sound. The voices were tuned by measurements and by a speech recognizer that wrote down what they said. Listen before you decide.
 
 **Never tried:** a real microphone, a real multiplayer game, a real phone or tablet, an Intel Mac, 32-bit and x86 Android, Firefox, Safari and Chrome, games compiled with YYC, and music.
 

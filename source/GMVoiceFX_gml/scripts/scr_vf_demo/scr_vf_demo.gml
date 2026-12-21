@@ -32,13 +32,23 @@ function demo_mouse_in(_x, _y, _w, _h)
 {
     return point_in_rectangle(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), _x, _y, _x + _w, _y + _h);
 }
-/// A button: true when it was clicked or touched just now
-function demo_button(_x, _y, _w, _h, _text, _lit = false, _size = 24)
+/// A button: true when it was clicked or touched just now. _color: for buttons that do something else than their neighbours
+function demo_button(_x, _y, _w, _h, _text, _lit = false, _size = 24, _color = undefined)
 {
     var _over = demo_mouse_in(_x, _y, _w, _h);
-    demo_round(_x, _y, _w, _h, _lit ? #2c6e93 : (_over ? #35435f : #27324a));
+    if (_color == undefined) _color = _lit ? #2c6e93 : (_over ? #35435f : #27324a);
+    else if (_over) _color = merge_color(_color, c_white, 0.15);
+    demo_round(_x, _y, _w, _h, _color);
     demo_text(_x + _w / 2, _y + _h / 2 - _size * 0.68, _text, _lit ? c_white : DEMO_TEXT, _size, fa_center);
     return _over && mouse_check_button_pressed(mb_left) && !obj_vf_app.autotest;
+}
+/// Play or pause: green while it waits, orange while it plays. The same on every page
+function demo_play_button(_x, _y, _w, _h, _player)
+{
+    var _on = _player.is_playing();
+    if (!demo_button(_x, _y, _w, _h, _on ? "Pause" : "Play", true, 24, _on ? #a8622a : #2f7d57)) return;
+    if (_on) _player.pause();
+    else _player.play();
 }
 /// A slider. Returns the value it has now. _octaves: it moves in octaves, for Hz and ms
 function demo_slider(_key, _x, _y, _w, _name, _value, _low, _high, _digits = 2, _octaves = false)
@@ -59,7 +69,7 @@ function demo_slider(_key, _x, _y, _w, _name, _value, _low, _high, _digits = 2, 
     demo_dot(_at, _y + 40, 11, c_white);
     return _value;
 }
-/// The demo's two voices (made with GMPiper): 0 = joe, 1 = kristin
+/// The demo's two recordings (made with GMPiper): 0 = a man (joe), 1 = a woman (kristin)
 /// @returns {Struct.VoicefxSound}
 function demo_speech(_who) { return voicefx_wav_load(_who == 0 ? "voicefx/joe.wav" : "voicefx/kristin.wav"); }
 

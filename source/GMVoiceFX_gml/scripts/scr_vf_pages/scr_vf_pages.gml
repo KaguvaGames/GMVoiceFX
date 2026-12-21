@@ -46,7 +46,7 @@ function DemoVoicesPage(_still) constructor
             _sound.destroy();
         }), fast);
     };
-    static choose = function(_voice)
+    static set_voice = function(_voice)
     {
         voice = _voice;
         player.set_voice(_voice); // goes over in the middle of a word, without a click
@@ -56,20 +56,19 @@ function DemoVoicesPage(_still) constructor
     static scene = function() {};
     static draw = function()
     {
-        demo_text(DEMO_W / 2, 56, "Click one while it speaks", DEMO_SOFT, 22, fa_center);
+        demo_text(DEMO_W / 2, 56, "Click a voice while the recording plays", DEMO_SOFT, 22, fa_center);
         for (var _i = 0; _i < voicefx_voice_count(); _i++)
         {
             var _x = 24 + (_i mod 6) * 207, _y = 92 + (_i div 6) * 66;
-            if (demo_button(_x, _y, 197, 56, demo_nice(voicefx_voice_name(_i)), _i == voice, 26)) choose(_i);
+            if (demo_button(_x, _y, 197, 56, demo_nice(voicefx_voice_name(_i)), _i == voice, 26)) set_voice(_i);
         }
-        if (demo_button(852, 290, 197, 56, player.is_playing() ? "Pause" : "Play", false, 26))
+        // not voices: play, and who recorded the speech
+        demo_play_button(640, 374, 170, 52, player);
+        demo_text(830, 386, "Recording of", DEMO_SOFT, 22);
+        for (var _i = 0; _i < 2; _i++)
         {
-            if (player.is_playing()) player.pause();
-            else player.play();
-        }
-        if (demo_button(1059, 290, 197, 56, who == 0 ? "Other speaker" : "First speaker", false, 24))
-        {
-            who = 1 - who;
+            if (!demo_button(980 + _i * 140, 374, 136, 52, _i == 0 ? "a man" : "a woman", _i == who, 22, _i == who ? #7a5cc8 : #3a3357) || _i == who) continue;
+            who = _i;
             var _old = speech;
             speech = demo_speech(who);
             start();
@@ -159,11 +158,7 @@ function DemoChainPage(_still) constructor
                 if (_new != _now) voicefx_effect_set(chain, open, _params[_i], _new);
             }
         }
-        if (demo_button(DEMO_W - 192, 8, 180, 50, player.is_playing() ? "Pause" : "Play"))
-        {
-            if (player.is_playing()) player.pause();
-            else player.play();
-        }
+        demo_play_button(DEMO_W - 192, 8, 180, 50, player);
         demo_text(24, 672, $"{string_format(voicefx_chain_get_delay(chain), 1, 1)} ms late. The limiter at the end keeps it under -1 dB:", DEMO_SOFT, 20);
         demo_round(560, 676, 500, 18, #171d2a, 6);
         var _part = clamp((level + 60) / 60, 0, 1);
