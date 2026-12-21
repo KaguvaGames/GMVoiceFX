@@ -157,7 +157,7 @@ We looked in December 2026 in YoYo's repositories, the Marketplace, itch.io, Git
 
 ## Demo
 
-[source/GMVoiceFX_gml/GMVoiceFX.yyp](source/GMVoiceFX_gml/GMVoiceFX.yyp): choose a voice, build a chain, change speed and pitch, and run the tests. Its two speakers are computer voices, made with GMPiper.
+[source/GMVoiceFX_gml/GMVoiceFX.yyp](source/GMVoiceFX_gml/GMVoiceFX.yyp): choose a voice, build a chain, change speed and pitch, and run the tests. Its two speakers, a man and a woman, say seven texts. They are computer voices, made with GMPiper.
 
 ## Licence
 

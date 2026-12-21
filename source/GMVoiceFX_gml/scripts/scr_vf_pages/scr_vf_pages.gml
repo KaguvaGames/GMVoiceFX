@@ -5,10 +5,11 @@ function DemoVoicesPage(_still) constructor
 {
     title = "22 ready voices";
     still = _still;
-    who = 0;
+    who = 0;  // 0 = a man, 1 = a woman
+    line = 0; // which text
     voice = VoicefxVoice.Robot;
     fast = 1;
-    speech = demo_speech(who);
+    speech = demo_speech(who, line);
     player = undefined;
     before = demo_peaks(speech, 150);
     after = [];
@@ -52,6 +53,17 @@ function DemoVoicesPage(_still) constructor
         player.set_voice(_voice); // goes over in the middle of a word, without a click
         look();
     };
+    /// Another recording: the voice stays
+    static record = function(_who, _line)
+    {
+        who = _who;
+        line = _line;
+        var _old = speech;
+        speech = demo_speech(who, line);
+        start();
+        _old.destroy();
+        before = demo_peaks(speech, 150);
+    };
     static step = function(_seconds) {};
     static scene = function() {};
     static draw = function()
@@ -62,18 +74,18 @@ function DemoVoicesPage(_still) constructor
             var _x = 24 + (_i mod 6) * 207, _y = 92 + (_i div 6) * 66;
             if (demo_button(_x, _y, 197, 56, demo_nice(voicefx_voice_name(_i)), _i == voice, 26)) set_voice(_i);
         }
-        // not voices: play, and who recorded the speech
+        // not voices: what is said, play, and who says it
+        var _lines = demo_lines(), _n = array_length(_lines);
+        if (demo_button(852, 290, 56, 56, "<", false, 28, #3a3357)) record(who, (line + _n - 1) mod _n);
+        demo_text(1054, 288, $"Text {line + 1} of {_n}", DEMO_SOFT, 20, fa_center);
+        demo_text(1054, 312, _lines[line][0], DEMO_TEXT, 26, fa_center);
+        if (demo_button(1200, 290, 56, 56, ">", false, 28, #3a3357)) record(who, (line + 1) mod _n);
         demo_play_button(640, 374, 170, 52, player);
         demo_text(830, 386, "Recording of", DEMO_SOFT, 22);
         for (var _i = 0; _i < 2; _i++)
         {
             if (!demo_button(980 + _i * 140, 374, 136, 52, _i == 0 ? "a man" : "a woman", _i == who, 22, _i == who ? #7a5cc8 : #3a3357) || _i == who) continue;
-            who = _i;
-            var _old = speech;
-            speech = demo_speech(who);
-            start();
-            _old.destroy();
-            before = demo_peaks(speech, 150);
+            record(_i, line);
         }
         var _f = demo_slider("fast", 40, 372, 560, "Speed, with the same pitch", fast, 0.5, 2);
         if (abs(_f - fast) > 0.005)
@@ -83,7 +95,7 @@ function DemoVoicesPage(_still) constructor
             look();
         }
         var _s = player.is_playing() ? player.position() / speech.seconds : 0;
-        demo_text(24, 440, $"The speech, {string_format(speech.seconds, 1, 1)} s", DEMO_SOFT, 20);
+        demo_text(24, 440, $"\"{demo_lines()[line][1]}\"  {string_format(speech.seconds, 1, 1)} s", DEMO_SOFT, 20);
         demo_wave(24, 466, 1232, 84, before, #6b7c99);
         demo_round(24 + 1232 * _s, 466, 3, 84, c_white, 2);
         demo_text(24, 558, $"As {demo_nice(voicefx_voice_name(voice))}, {string_format(speech.seconds * longer, 1, 1)} s", DEMO_SOFT, 20);

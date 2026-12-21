@@ -69,9 +69,23 @@ function demo_slider(_key, _x, _y, _w, _name, _value, _low, _high, _digits = 2, 
     demo_dot(_at, _y + 40, 11, c_white);
     return _value;
 }
-/// The demo's two recordings (made with GMPiper): 0 = a man (joe), 1 = a woman (kristin)
+/// What the recordings say: name, words, the man's file, the woman's file. Made with GMPiper, nobody spoke them
+function demo_lines()
+{
+    static _all = [
+        ["Lighthouse", "Hello captain! The old lighthouse needs three new lamps, some paint, and a keeper who never sleeps.", "joe", "kristin_captain"],
+        ["Sea shells", "She sells sea shells by the shore. Do you really think the dragon is going to share his treasure with us?", "joe_shells", "kristin"],
+        ["Guard", "Stop right there! This area is closed. Show me your hands, and nobody gets hurt.", "joe_guard", "kristin_guard"],
+        ["Villain", "You are too late, hero. The castle is mine, and the night will never end.", "joe_villain", "kristin_villain"],
+        ["Pilot", "Control, this is Falcon seven. We have a problem with the left engine. Requesting permission to land.", "joe_pilot", "kristin_pilot"],
+        ["Shopkeeper", "Welcome, traveller! I have potions, maps, and one very suspicious sword. What would you like?", "joe_shop", "kristin_shop"],
+        ["Countdown", "Ten seconds to launch. Five. Four. Three. Two. One. Lift off!", "joe_countdown", "kristin_countdown"]
+    ];
+    return _all;
+}
+/// A recording. _who: 0 = a man, 1 = a woman. _line: which text, the first one each of them has when it is left out
 /// @returns {Struct.VoicefxSound}
-function demo_speech(_who) { return voicefx_wav_load(_who == 0 ? "voicefx/joe.wav" : "voicefx/kristin.wav"); }
+function demo_speech(_who, _line = _who) { return voicefx_wav_load($"voicefx/{demo_lines()[_line][2 + _who]}.wav"); }
 
 /// The loudest sample of each of _n parts of a sound, 0 to 1
 function demo_peaks(_sound, _n)
