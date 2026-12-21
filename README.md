@@ -159,6 +159,11 @@ We looked in December 2026 in YoYo's repositories, the Marketplace, itch.io, Git
 
 [source/GMVoiceFX_gml/GMVoiceFX.yyp](source/GMVoiceFX_gml/GMVoiceFX.yyp): choose a voice, build a chain, change speed and pitch, and run the tests. Its two speakers, a man and a woman, say seven texts. They are computer voices, made with GMPiper.
 
+## Support
+
+GMVoiceFX is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licence
 
 [LICENSE](LICENSE): free, also in games that you sell, with the line "Uses GMVoiceFX by Kaguva Games" in the credits.
