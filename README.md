@@ -58,6 +58,7 @@ The demo tests itself: pitch, formants, loudness, clicks and delay are measured,
 | Android arm64 | 358 | 0 | the emulator |
 | iOS | 358 | 0 | the simulator |
 | Android arm64 | 358 | 0 | a real Pixel 9, with its microphone: 20 more checks, 0 failed |
+| iOS | 358 | 0 | a real iPhone 13, with its microphone: 19 more checks, 0 failed |
 | HTML5 | 358 | 0 | Edge without a window |
 
 On the Android emulator, one of two timing checks of `VoicefxPlayer` failed in three runs while other work kept that computer busy: the sound was 0.23 seconds behind the clock, or had one gap. All other checks passed in every run.
@@ -68,9 +69,11 @@ The examples for [GMMicrophone](examples/microphone_voice.gml) and [UnifiedNet](
 
 On 2026-12-22 the same test ran on a real Pixel 9 with its microphone (the test app in [tests/examples](tests/examples), `make_project.py --phone`). A person tapped Allow and counted out loud; nothing was played and only numbers were kept. The microphone heard speech (level -36 dB, 42% voiced, note 267 Hz). Deep lowered that note to 0.86 of it on the measure of real speech (0.79 on a clean voice). All five voices tried (deep, robot, radio, monster, whisper) kept up live at 15 to 19 ms of work for a second of sound, the slowest 20 ms block took 2.4 ms, and none went over the limiter's ceiling. Both examples ran with the real microphone: `MicrophoneVoice` recorded 3.00 s in 3 s, and `UnifiedNetVoice` sent 151 packets in 3 s (14 kbit/s) that a stand-in for the other players decoded at -40 dB. Android gives exact zeros from a microphone opened just after Allow, and sometimes from one opened again: the test then opens it once more (GMMicrophone does the same).
 
+The same day the test ran on a real iPhone 13, with Windows' computer voice counting out loud from a laptop's speaker beside it: a synthetic voice through a speaker, not a person. The microphone heard it (level -34 dB) but only 14% of it read as voiced, so the pitch was not compared. The five voices kept up live at 33 to 52 ms of work for a second of sound (the GML around them included; the slowest 20 ms block took 1.9 ms) and none went over the ceiling. `MicrophoneVoice` recorded 3.00 s in 3 s and `UnifiedNetVoice` sent 150 packets that decoded at -28 dB. On iOS a microphone opened before the person taps Allow stays silent: the test opens a silent microphone again every 5 seconds.
+
 On 2026-12-21 one person tried every voice in the demo on Windows, and all of them work. Nobody has compared or graded how they sound. The voices were tuned by measurements and by a speech recognizer that wrote down what they said. Listen before you decide.
 
-**Never tried:** a real multiplayer game, a tablet, an iPhone with its microphone, an Intel Mac, 32-bit and x86 Android, Firefox, Safari and Chrome, games compiled with YYC, and music.
+**Never tried:** a real multiplayer game, a tablet, a person speaking into an iPhone, an Intel Mac, 32-bit and x86 Android, Firefox, Safari and Chrome, games compiled with YYC, and music.
 
 ## Cost
 

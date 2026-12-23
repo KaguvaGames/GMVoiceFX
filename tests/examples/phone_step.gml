@@ -48,12 +48,13 @@ switch (state)
                 break;
             }
         }
-        // 1.5 s of exact zeros: open the microphone again, at most 3 times
-        if (state == "sound" && loudest <= -119 && got >= 75 && reopened < 3)
+        // Exact zeros: open the microphone again. Android: after 1.5 s, at most 3 times. iOS: every 5 s, since a microphone
+        // opened before the person tapped Allow stays silent (GMWhisper, iPhone 13)
+        if (state == "sound" && loudest <= -119 && (os_type == os_ios ? got >= 250 : (got >= 75 && reopened < 3)))
         {
             reopened++;
             mic_stop();
-            say($"  1.5 s of exact zeros: the microphone opened again ({reopened}), mic_start {quiet_start()}");
+            say($"  {round(_waited)} s of exact zeros: the microphone opened again ({reopened}), mic_start {quiet_start()}");
             got = 0;
         }
         if (state == "sound" && current_time - told > 10000)
