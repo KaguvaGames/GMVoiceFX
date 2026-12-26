@@ -30,6 +30,20 @@ voicefx_process(chain, buffer, 0, 960);
 
 [The guide](docs/GUIDE.md) explains every function and effect. [Notes for developers](docs/HANDOFF.md) say how it is built and tested.
 
+## When to use it
+
+**A good choice for:**
+
+- Robots, monsters, radios and ghosts from one recorded voice, with 21 ready voices.
+- Changing a player's voice live from the microphone, before it is sent to other players.
+- Changing the pitch without the speed, or the speed without the pitch.
+
+**Better with something else:**
+
+- Echo, reverb and filters on normal game sounds: GameMaker's own audio effects cost less work and need no extension.
+- A few fixed lines: change them once in a sound editor and add the finished sounds to your game.
+- Hiding who somebody is: words, accent and rhythm stay, so use it for fun, not for safety.
+
 ## Do you need it?
 
 GameMaker has effects of its own (`audio_effect_create`, on audio buses): reverb, delay, equalizer, filters, compressor, tremolo, bit crusher and gain, up to 8 on a bus. **For echo, reverb and filters on sounds that GameMaker plays, use those.** They cost less work and need no extension.
