@@ -125,10 +125,10 @@ switch (state)
             check(_s.seconds > 2.4 && _s.seconds < 3.6, $"MicrophoneVoice: {string_format(_s.seconds, 1, 2)} s recorded in 3 s");
             check(_m.level > -80 && _m.peak <= -0.9, $"its level {string_format(_m.level, 1, 1)} dB, peak {string_format(_m.peak, 1, 1)} dB");
             _s.destroy();
-            // examples/unifiednet_voice.gml, with a stand-in for UnifiedNet that takes the packets
+            // examples/network_voice.gml, with a stand-in for the network that takes the packets
             client = new FakeClient();
             quiet_start();
-            sender = new UnifiedNetVoice(client, VoicefxVoice.Radio);
+            sender = new NetworkVoice(method(client, client.take), VoicefxVoice.Radio);
             sender.mode = 1;
             state = "example2";
             since = current_time;
@@ -145,7 +145,7 @@ switch (state)
             {
                 reopened2++;
                 mic_stop();
-                say($"  UnifiedNetVoice: 1.5 s of silence, the microphone opened again ({reopened2}), mic_start {quiet_start()}");
+                say($"  NetworkVoice: 1.5 s of silence, the microphone opened again ({reopened2}), mic_start {quiet_start()}");
                 client.heard_at = 0;
                 client.packets = 0;
                 client.bytes = 0;
@@ -159,7 +159,7 @@ switch (state)
             sender.destroy();
             mic_stop();
             var _m = voicefx_measure(client.heard, 48000, 1, VoicefxFormat.S16, 0, client.heard_at / 2);
-            check(client.packets > 120 && client.packets < 180, $"UnifiedNetVoice: {client.packets} packets in 3 s, {string_format(client.bytes * 8 / max(1, client.packets * 20), 1, 1)} kbit/s");
+            check(client.packets > 120 && client.packets < 180, $"NetworkVoice: {client.packets} packets in 3 s, {string_format(client.bytes * 8 / max(1, client.packets * 20), 1, 1)} kbit/s");
             check(client.wrong == 0 && _m != undefined && _m.level > -80, $"others would hear it: level {string_format(_m.level, 1, 1)} dB");
             finish();
         }

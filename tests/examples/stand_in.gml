@@ -1,6 +1,4 @@
-// Instead of a microphone and UnifiedNet: see make_project.py
-#macro UNIFIED_NET_LANE_VOICE 1
-enum UNIFIED_SEND { UNRELIABLE = 0, UNRELIABLE_NO_NAGLE = 1 }
+// Instead of a microphone and a network: see make_project.py
 
 global.fake_sound = undefined; // 48000 Hz, one channel, 16 bits
 global.fake_at = 0;            // sample
@@ -20,12 +18,9 @@ function fake_mic_pcm_next(_out, _offset)
     return 1920;
 }
 
-/// What the examples use of obj_unified_net_client_voice: takes the packets and hears them as another player would
+/// The other end of the network: takes the packets and hears them as another player would
 function FakeClient() constructor
 {
-    voice_on = true;
-    voice_lanes = true;
-    voice_mode = 1;
     decoder = mic_opus_decoder_create(48000, 1);
     heard = buffer_create(48000 * 2 * 12, buffer_fixed, 2);
     heard_at = 0;
@@ -35,10 +30,9 @@ function FakeClient() constructor
     last_number = 0;
     one = buffer_create(5760 * 2, buffer_fixed, 2);
     buffer_set_used_size(one, 5760 * 2); // buffer_copy takes nothing from a buffer that only an extension has written to
-    static voice_set_mode = function(_mode) { voice_mode = _mode; };
-    static unified_net_send_lane = function(_lane, _buffer, _size, _how)
+    static take = function(_buffer, _size)
     {
-        if (_lane != 1 || _how != 1 || _size < 4 || buffer_peek(_buffer, 0, buffer_u16) != last_number + 1) wrong++;
+        if (_size < 4 || buffer_peek(_buffer, 0, buffer_u16) != last_number + 1) wrong++;
         last_number = buffer_peek(_buffer, 0, buffer_u16);
         var _n = mic_opus_decode(decoder, _buffer, 2, _size - 2, one, 0);
         if (_n != 960) wrong++;

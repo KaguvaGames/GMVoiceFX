@@ -56,16 +56,16 @@ _changer.destroy();
 _me.destroy();
 check(global.fake_running == 0 && voicefx_get_chain_count() == 0, "destroy cleans up");
 
-// ---- examples/unifiednet_voice.gml
-var _client = new FakeClient(), _voice = new UnifiedNetVoice(_client, VoicefxVoice.Deep);
-check(_client.voice_mode == 0, "the microphone sends no unchanged packets");
+// ---- examples/network_voice.gml
+var _client = new FakeClient(), _voice = new NetworkVoice(method(_client, _client.take), VoicefxVoice.Deep);
+check(mic_get_option(MIC_OPTION.TRANSMIT) == 0, "the microphone sends no unchanged packets");
 global.fake_at = 0;
 repeat (20) { global.fake_ready = 1; _voice.step(); }
 check(_client.packets == 0 && !_voice.sending, "silent: nothing is sent");
 _voice.mode = 1;
 while (global.fake_at + 960 <= global.fake_sound.frames) { global.fake_ready = 1; _voice.step(); }
 check(_client.packets == _blocks - 20, $"push to talk: {_client.packets} packets");
-check(_client.wrong == 0, "numbers, lane and packets are right");
+check(_client.wrong == 0, "numbers and packets are right");
 var _heard = note(_client.heard, _client.heard_at / 2);
 check(_heard > 0 && _heard < _before * 0.9, $"others hear the deeper voice: {_heard} Hz, {_client.bytes * 8 / (_client.packets * 20)} kbit/s");
 _voice.mode = 0;

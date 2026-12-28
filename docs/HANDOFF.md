@@ -13,7 +13,7 @@ E = `source/GMVoiceFX_gml/extensions/GMVoiceFX`, S = `E/source`.
 | `tools/web` | the same C++ as WebAssembly: `build_wasm.sh` (needs emsdk), `bridge.js`, `make_web.py` -> `E/GMVoiceFX.js` |
 | `scripts/GMVoiceFX_Tools` | optional arguments, WAV files, `VoicefxSound`, `VoicefxPlayer` |
 | `scripts/scr_vf_*`, `objects/obj_vf_app` | demo and self-test. `tools/gen_demo_yy.py` makes their .yy files |
-| `examples` | scripts for GMMicrophone and UnifiedNet. `tests/examples/make_project.py` makes a project that tries them without a microphone |
+| `examples` | scripts for GMMicrophone and voice chat. `tests/examples/make_project.py` makes a project that tries them without a microphone |
 
 ## How it works
 
@@ -56,4 +56,4 @@ Never run `gm-cli resourcetool` on the project. Igor builds a copy, never this f
 - Visual Studio has no arrays of a changing size, which RNNoise uses.
 - A header named `limits.h` hides the system's on macOS.
 - extgen's C++ writes into buffers without telling GameMaker how much: `buffer_set_used_size` afterwards.
-- The UnifiedNet example keeps GMMicrophone's own sending off (`TRANSMIT` 0) and encodes by itself. Taking its packets away and sending others left a moment in which an unchanged one could slip through.
+- The voice chat example keeps GMMicrophone's own sending off (`TRANSMIT` 0) and encodes by itself. Taking its packets away and sending others left a moment in which an unchanged one could slip through.

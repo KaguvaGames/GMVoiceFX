@@ -36,7 +36,7 @@ def make_phone():
     for _, yy in new:
         p = os.path.join(g, yy)
         write(p, re.sub(r'"path":\s*"folders/[^"]*"', '"path":"folders/Demo.yy"', open(p, encoding='utf-8').read()))
-    for s, source in (('microphone_voice', 'examples'), ('unifiednet_voice', 'examples'), ('stand_in', 'tests/examples')):
+    for s, source in (('microphone_voice', 'examples'), ('network_voice', 'examples'), ('stand_in', 'tests/examples')):
         write(os.path.join(g, 'scripts', s, s + '.yy'), script_yy(s))
         shutil.copy(os.path.join(ROOT, source, s + '.gml'), os.path.join(g, 'scripts', s, s + '.gml'))
         new.append((s, f'scripts/{s}/{s}.yy'))
@@ -76,7 +76,7 @@ scripts = ['ExtensionCore_api', 'ExtensionCore_exports', 'GMVoiceFX_API', 'GMVoi
 for yy in ('extensions/GMMicrophone/GMMicrophone.yy', 'scripts/GMMicrophone_API/GMMicrophone_API.yy'):
     p = os.path.join(out, yy)
     write(p, re.sub(r'"path":\s*"folders/[^"]*"', '"path":"folders/Demo.yy"', open(p, encoding='utf-8').read()))
-for s, source in (('microphone_voice', 'examples'), ('unifiednet_voice', 'examples'), ('stand_in', 'tests/examples')):
+for s, source in (('microphone_voice', 'examples'), ('network_voice', 'examples'), ('stand_in', 'tests/examples')):
     text = open(os.path.join(ROOT, source, s + '.gml'), encoding='utf-8').read()
     if s != 'stand_in':  # the calls that need a microphone go to the stand-in
         text, n = re.subn(r'\bmic_(start|stop|voice|pcm_next)\(', r'fake_mic_\1(', text)
