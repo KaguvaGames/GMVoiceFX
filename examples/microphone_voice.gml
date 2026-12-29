@@ -1,4 +1,4 @@
-// Example: your own voice, changed, with GMMicrophone by Kaguva Games. Copy these functions into a script.
+// Example: your own voice, changed, with GMMicrophone by Kaguva. Copy these functions into a script.
 //
 //     // Create
 //     changer = new MicrophoneVoice(VoicefxVoice.Monster);

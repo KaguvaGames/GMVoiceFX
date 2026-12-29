@@ -87,7 +87,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 4. Only in the demo, not in the extension: the fonts Noto Sans and Noto Sans Mono, Copyright 2022 The Noto Project Authors
    (https://github.com/notofonts/latin-greek-cyrillic). SIL Open Font License 1.1: https://openfontlicense.org (text in tools/assets/OFL.txt)
 
-5. Only in the demo, not in the extension: short speeches by two computer voices, made with GMPiper by Kaguva Games and the Piper
+5. Only in the demo, not in the extension: short speeches by two computer voices, made with GMPiper by Kaguva and the Piper
    voices en_US-joe-medium (CC0) and en_US-kristin-medium (public domain), https://huggingface.co/rhasspy/piper-voices
 
 GMVoiceFX is not made, checked or endorsed by the authors of these works, nor by YoYo Games.

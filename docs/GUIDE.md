@@ -100,7 +100,7 @@ A silent block still has to go through: that is how echoes and the delayed end o
 
 ## Microphones and multiplayer games
 
-Both use the extension GMMicrophone by Kaguva Games. Copy the script from `examples` into your project.
+Both use the extension GMMicrophone by Kaguva. Copy the script from `examples` into your project.
 
 - [examples/microphone_voice.gml](../examples/microphone_voice.gml): your own voice, changed, in blocks of 20 ms, with a small recorder.
 - [examples/network_voice.gml](../examples/network_voice.gml): changed voices in a multiplayer game, over your own connection. The voice is changed **before** it is sent, so nobody can get the real one, and nothing changes on the server or for the listeners.

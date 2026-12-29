@@ -183,11 +183,11 @@ We looked in December 2026 in YoYo's repositories, the Marketplace, itch.io, Git
 
 ## Support
 
-GMVoiceFX is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMVoiceFX is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
 
-[LICENSE](LICENSE): free, also in games that you sell, with the line "Uses GMVoiceFX by Kaguva Games" in the credits.
+[LICENSE](LICENSE): free, also in games that you sell, with the line "Uses GMVoiceFX by Kaguva" in the credits.
 
 Pitch HQ and speed use [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) (MIT), Denoise uses [RNNoise](https://github.com/xiph/rnnoise) (BSD): [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt). Their authors have nothing to do with GMVoiceFX and don't recommend it. Everything else is our own. Rubber Band (GPL) and SoundTouch (LGPL) were left out because of their licences.
