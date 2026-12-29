@@ -2,6 +2,8 @@
 
 Changes voices and other sounds in GameMaker, live or beforehand: a guard on the radio, a monster, a robot, a player's own voice in a multiplayer game. Every function starts with `voicefx_`.
 
+![One recording, six characters: here the monster says it](docs/pictures/cast.jpg)
+
 - **21 ready voices:** deep, high, giant, monster, demon, chipmunk, robot, cyborg, alien, ghost, whisper, radio, telephone, megaphone, old radio, helmet, underwater, cave, hall, dream, and one that cleans up a microphone.
 - **16 effects** for chains of your own: pitch and formants apart, vocoder, distortion, chorus, echo, reverb, equalizer, noise gate, noise removal, loudness and more.
 - **Speed** without a change of pitch.
@@ -177,7 +179,7 @@ We looked in December 2026 in YoYo's repositories, the Marketplace, itch.io, Git
 
 ## Demo
 
-[source/GMVoiceFX_gml/GMVoiceFX.yyp](source/GMVoiceFX_gml/GMVoiceFX.yyp): choose a voice, build a chain, change speed and pitch, and run the tests. Its two speakers, a man and a woman, say seven texts. They are computer voices, made with GMPiper.
+[source/GMVoiceFX_gml/GMVoiceFX.yyp](source/GMVoiceFX_gml/GMVoiceFX.yyp) starts with **The cast**: one recorded sentence, said by a robot, a monster, a chipmunk, a ghost and an astronaut. Then choose a voice, build a chain, change speed and pitch, and run the tests. Its two speakers, a man and a woman, say seven texts. They are computer voices, made with GMPiper.
 
 ## Support
 

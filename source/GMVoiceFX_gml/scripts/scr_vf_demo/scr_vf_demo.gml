@@ -10,6 +10,7 @@
 #macro DEMO_TEXT #e8eef8
 #macro DEMO_SOFT #8b9ab5
 #macro DEMO_HOT #ffb454
+#macro DEMO_WARM #ff8c6b
 #macro DEMO_COOL #5cc8ff
 #macro DEMO_GOOD #7bdc9a
 #macro DEMO_BAD #ff7a7a

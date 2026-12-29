@@ -16,12 +16,15 @@ for (var _i = 0; _i <= parameter_count(); _i++)
     if (string_pos("autotest", parameter_string(_i)) > 0) autotest = true;
     if (string_pos("speed", parameter_string(_i)) > 0) speed = true;
 }
+// GMVOICEFX_SHOW=1: writes the film of the cast, 30 pictures a second, and its six sounds to the folder show in the save folder
+film = _desktop && environment_get_variable("GMVOICEFX_SHOW") != "";
 if (speed) autotest = true;
-if (autotest) audio_master_gain(0); // nobody hears a test
-order = speed ? ["speed"] : ["tests", "voices", "chain", "menu", "speed"];
+if (autotest || film) audio_master_gain(0); // nobody hears a test
+order = speed ? ["speed"] : ["tests", "cast", "voices", "chain", "menu", "speed"];
 turn = -1;
 frames = 0;
 shot = "";
+started = false;
 
 open_page = function(_name)
 {
@@ -29,6 +32,7 @@ open_page = function(_name)
     page = undefined;
     switch (_name)
     {
+        case "cast": page = new DemoCastPage(film); break;
         case "voices": page = new DemoVoicesPage(autotest); break;
         case "chain": page = new DemoChainPage(autotest); break;
         case "speed": page = new DemoSpeedPage(); break;

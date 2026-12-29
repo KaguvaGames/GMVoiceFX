@@ -9,7 +9,9 @@ if (os_browser != browser_not_a_browser && (page_w != browser_width || page_h !=
     window_center();
 }
 if (!voicefx_is_ready()) exit; // browsers: for a moment after the start
-if (page != undefined) page.step(min(delta_time / 1000000, 0.1));
+if (!started && !autotest) open_page("cast");       // the demo starts with it
+started = true;
+if (page != undefined) page.step(film ? 1 / 30 : min(delta_time / 1000000, 0.1));
 if (!autotest)
 {
     if (page != undefined && keyboard_check_pressed(vk_escape)) open_page("menu");
@@ -27,7 +29,7 @@ if (turn < 0)
     exit;
 }
 var _name = order[turn];
-if ((_name == "tests" && !global.vf_state.done) || ((_name == "voices" || _name == "speed") && !page.done))
+if ((_name == "tests" && !global.vf_state.done) || ((_name == "cast" || _name == "voices" || _name == "speed") && !page.done))
 {
     frames = 0;
     exit;

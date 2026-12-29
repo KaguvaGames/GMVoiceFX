@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_vf_cast",
+  "name":"shd_vf_cast",
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}
