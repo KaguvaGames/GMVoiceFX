@@ -1,7 +1,7 @@
 // The self-test: every function, measured sound, wrong input, damaged files, work in the background and the player. The checksums are
 // the same on every platform. vf_tests_step does a little of it in each frame. Nothing is audible: the demo's volume is 0.
 
-#macro VF_CHECKS 358 // all checks of the self-test
+#macro VF_CHECKS 364 // all checks of the self-test
 
 function vf_tests_start()
 {
@@ -859,6 +859,15 @@ function vf_player()
         vf_near(audio_sound_length(_high.__sound), 0.2, "seconds of a sound of 96000 Hz", 0.01);
         audio_stop_sound(_sound);
         _high.destroy();
+        // made after another one was freed: in browsers every second one was silent (see tools/web/bridge.js)
+        for (var _i = 0; _i < 6; _i++)
+        {
+            _high = vf_tone(440, 0.1);
+            _sound = _high.play(false, 0);
+            vf_ok(audio_exists(_high.__sound), $"sound {_i + 1} after a freed one: {_high.__sound}");
+            audio_stop_sound(_sound);
+            _high.destroy();
+        }
         audio_stop_sound(_s);
         _t.speech.destroy();
         _t.speech.destroy();

@@ -68,14 +68,16 @@ The demo tests itself: pitch, formants, loudness, clicks and delay are measured,
 
 | Platform | Checks passed | Failed | Where |
 |---|---:|---:|---|
-| Windows x64 | 358 | 0 | a real PC |
+| Windows x64 | 364 | 0 | a real PC, 2027-01-01 |
 | macOS arm64 | 358 | 0 | a real Mac |
 | Linux x64 | 358 | 0 | Ubuntu in a virtual machine |
 | Android arm64 | 358 | 0 | the emulator |
 | iOS | 358 | 0 | the simulator |
 | Android arm64 | 358 | 0 | a real Pixel 9, with its microphone: 20 more checks, 0 failed |
 | iOS | 358 | 0 | a real iPhone 13, with its microphone: 19 more checks, 0 failed |
-| HTML5 | 358 | 0 | Edge without a window |
+| HTML5 | 364 | 0 | Edge without a window, 2027-01-01 |
+
+Six checks are new since the runs with 358: sounds made after another one was freed.
 
 On the Android emulator, one of two timing checks of `VoicefxPlayer` failed in three runs while other work kept that computer busy: the sound was 0.23 seconds behind the clock, or had one gap. All other checks passed in every run.
 
